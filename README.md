@@ -3,7 +3,7 @@
   <img src="https://raw.githubusercontent.com/NanoHtz/Assets/main/push_swap/banner.svg" alt="push_swap banner">
 </p>
 
-<p align="center"><i>🧩 push_swap — Ordena una pila de enteros con un conjunto mínimo de operaciones sobre dos pilas <b>a</b> y <b>b</b>. Bonus: <code>checker</code> para validar secuencias.</i></p>
+<p align="center"><i>🧩 push_swap — Ordena una pila de enteros con un conjunto mínimo de operaciones sobre dos pilas <b>a</b> y <b>b</b>, combinando LIS, chunks y cálculo de costes.</i></p>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/NanoHtz/Assets/main/100.png" alt="push_swap nota" height="120">
@@ -14,12 +14,13 @@
 - [¿Para qué?](#para-que)
 - [Explicación](#explicacion)
 - [Compilación](#compilacion)
+- [Pruebas](#pruebas)
 
 ---
 <a id="resumen"></a>
 ## ✅ Resumen del proyecto<br>
 
-**push_swap** genera una **secuencia óptima** de operaciones para ordenar una pila de enteros.  
+**push_swap** genera una **secuencia corta** de operaciones para ordenar una pila de enteros.  
 Solo puedes usar operaciones sobre dos pilas (**a** y **b**): swaps, pushes y rotaciones.  
 
 **Operaciones permitidas**
@@ -32,13 +33,13 @@ Solo puedes usar operaciones sobre dos pilas (**a** y **b**): swaps, pushes y ro
 - No numérico, overflow/underflow de `int`, duplicados, argumentos vacíos o mal formateados.
 
 > Este proyecto sigue la **Norma oficial de 42** para estilo en C (Norminette).
-> En todos los proyectos de 42, el uso de la gran mayoria de bibliotecas esta prohibido, siendo nuestro propio desarrollo libft el sustituto de las funciones básicas. 
-> - Código legible.  
-> - Funciones pequeñas (<25 líneas),
-> - 4 parámetros por función,
+> En todos los proyectos de 42, el uso de la gran mayoría de bibliotecas está prohibido, siendo nuestro propio desarrollo libft el sustituto de las funciones básicas.
+> - Código legible.
+> - Funciones pequeñas (<25 líneas).
+> - 4 parámetros por función.
 > - Nombres claros en `snake_case` y en inglés.
 > - 1 responsabilidad por función.
->  - Variables declaradas al inicio del bloque(maximo 4 por función). 
+> - Variables declaradas al inicio del bloque (máximo 5 por función).
 
 ---
 
@@ -47,35 +48,30 @@ Solo puedes usar operaciones sobre dos pilas (**a** y **b**): swaps, pushes y ro
 
 **¿Qué se aprende?**
 - **Estructuras de datos**: pilas enlazadas/arrays, índices y mapeos.
-- **Algoritmia práctica**: *tiny sorts* (≤5), *radix sort* por bits, *chunking*, **LIS** (subsecuencia creciente más larga).
+- **Algoritmia práctica**: *tiny sorts* (≤5), *chunking* y **LIS** (subsecuencia creciente más larga).
 - **Optimización** de movimientos: rotaciones combinadas, coste mínimo de inserción, elegir `ra` vs `rra`.
 - **Parsing robusto**: validación, normalización, manejo de errores y liberación de memoria.
+
 ---
 
 <a id="explicacion"></a>
+<details>
   <summary><h3>📝 Explicación</h3></summary>
-
 
 ### 🧠 Ideas clave del algoritmo
 
 **Normalización (indexado)**
-- Mapea cada valor a su **rango ordenado** `[0..n-1]`: evita overflow y simplifica comparaciones.
-- Útil para **radix** y para comparar con LIS.
+- Mapea cada valor a su **rango ordenado** `[0..n-1]`: evita overflow y simplifica las comparaciones.
+- Permite trabajar con **chunks** de índices consecutivos.
 
 **Tiny sorts (≤5)**
-- **2**: `sa` si están invertidos.  
-- **3**: tabla de 5 casos (`sa`, `ra`, `rra` mínimo).  
-- **4–5**: empuja el/los mínimos a `b`, ordena `a` (3-elem) y `pa` de vuelta en posición.
-
-**Radix por bits (base 2) — sencillo y fiable**
-- Mientras haya bits en `max_index`:  
-  - Recorre `a`, si bit=0 → `pb`, si bit=1 → `ra`.  
-  - Vuelca todo `b` a `a` con `pa`.  
-- Complejidad: `O(n * log2 n)` con número de operaciones **predecible**.
+- **2**: `sa` si están invertidos.
+- **3**: tabla de casos con el mínimo de `sa`, `ra` y `rra`.
+- **4–5**: empuja los mínimos a `b`, ordena los 3 de `a` y los devuelve con `pa` en su posición.
 
 **LIS (Subsecuencia Creciente Más Larga) — menos movimientos**
-- Encuentra en `a` la LIS (indices crecientes).  
-- **Mantén** la LIS en `a` y **empuja el resto** a `b`.  
+- Encuentra en `a` la LIS (índices crecientes).  
+- **Mantén** la LIS en `a` y **empuja el resto** a `b` por **chunks** (rangos de índices), buscando siempre el elemento del chunk más cercano a la cima.  
 - Inserta cada elem de `b` en **su lugar óptimo en `a`**:
   - Calcula el **coste** para llevar `a` y `b` a las posiciones destino (considera `ra`/`rra` y `rb`/`rrb`).  
   - Elige la combinación con **menos movimientos** (`rr`/`rrr` para solapar giros).  
@@ -108,11 +104,12 @@ Solo puedes usar operaciones sobre dos pilas (**a** y **b**): swaps, pushes y ro
 - Liberar pilas y buffers en **todas** las rutas (incluyendo errores de parseo).  
 - `valgrind --leak-check=full --show-leak-kinds=all ./push_swap ...`
 
+</details>
 
 ---
 
 <a id="compilacion"></a>
-## 🛠️ Compilación
+## 🛠️ Descarga y Compilación
 ⬇️ Descarga
 ```bash
 git clone https://github.com/NanoHtz/push_swap.git
@@ -124,10 +121,14 @@ make clean    # borra .o
 make fclean   # borra .o y binarios
 make re       # recompila desde cero
 ```
-🏗️ Pruebas
-<br>
-Recomiendo el uso del siguiente tester:
-</br>
-```bash 
-https://github.com/gemartin99/Push-Swap-Tester
+▶️ Uso
+```bash
+./push_swap 3 2 5 1 4
+ARG=$(shuf -i 1-1000 -n 100 | tr "\n" " "); ./push_swap $ARG | wc -l
 ```
+
+<a id="pruebas"></a>
+## 🧪 Pruebas
+Recomiendo el uso del siguiente tester:
+<br>
+https://github.com/gemartin99/Push-Swap-Tester
